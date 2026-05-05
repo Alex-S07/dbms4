@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoSQL & Databases — Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0e14;
+    --surface: #13161f;
+    --surface2: #1a1e2a;
+    --border: #252a38;
+    --accent1: #6ee7b7; /* mint */
+    --accent2: #fbbf24; /* amber */
+    --accent3: #f472b6; /* pink */
+    --accent4: #60a5fa; /* blue */
+    --accent5: #a78bfa; /* purple */
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', serif;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(110,231,183,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    border: 1px solid var(--accent1);
+    padding: .3rem .9rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: #fff;
+    margin-bottom: .75rem;
+  }
+  header h1 span { color: var(--accent1); }
+  header p {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: .72rem;
+    text-decoration: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: .35rem .8rem;
+    border-radius: 2px;
+    transition: all .2s;
+  }
+  nav a:hover { color: var(--accent1); border-color: var(--accent1); }
+
+  /* ---- MAIN LAYOUT ---- */
+  main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  /* ---- SECTIONS ---- */
+  section { margin-bottom: 5rem; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: .5rem;
+  }
+  section > h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 1.5rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ---- CARDS ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: .5rem;
+  }
+  .card p, .card li { color: var(--muted); font-size: .95rem; }
+  .card ul { padding-left: 1.2rem; margin-top: .4rem; }
+  .card li { margin-bottom: .2rem; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media(max-width:700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* colored card accents */
+  .card.mint { border-left: 3px solid var(--accent1); }
+  .card.amber { border-left: 3px solid var(--accent2); }
+  .card.pink  { border-left: 3px solid var(--accent3); }
+  .card.blue  { border-left: 3px solid var(--accent4); }
+  .card.purple{ border-left: 3px solid var(--accent5); }
+
+  .card h3 .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    padding: .15rem .5rem;
+    border-radius: 2px;
+    margin-left: .5rem;
+    vertical-align: middle;
+  }
+  .tag-mint  { background: rgba(110,231,183,.15); color: var(--accent1); }
+  .tag-amber { background: rgba(251,191,36,.15);  color: var(--accent2); }
+  .tag-pink  { background: rgba(244,114,182,.15); color: var(--accent3); }
+  .tag-blue  { background: rgba(96,165,250,.15);  color: var(--accent4); }
+  .tag-purple{ background: rgba(167,139,250,.15); color: var(--accent5); }
+
+  /* ---- CODE BLOCK ---- */
+  .code-block {
+    background: #080a10;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: .82rem;
+    color: var(--accent1);
+    margin: .75rem 0;
+    overflow-x: auto;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .code-block .key { color: var(--accent4); }
+  .code-block .val { color: var(--accent2); }
+  .code-block .str { color: var(--accent3); }
+
+  /* ---- SVG DIAGRAMS ---- */
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+  .diagram-wrap svg { display: block; margin: 0 auto; max-width: 100%; }
+
+  /* ---- HIGHLIGHT BOX ---- */
+  .highlight {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .highlight.accent-mint { border-color: var(--accent1); background: rgba(110,231,183,.05); }
+  .highlight.accent-amber{ border-color: var(--accent2); background: rgba(251,191,36,.05); }
+  .highlight p { color: var(--muted); font-size: .95rem; }
+  .highlight strong { color: #fff; }
+
+  /* ---- TABLE ---- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+    margin: 1rem 0;
+  }
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    padding: .6rem .8rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  td {
+    padding: .55rem .8rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: #fff; font-family: 'Syne', sans-serif; font-size: .9rem; }
+
+  /* ---- MEMORY AIDS ---- */
+  .memory {
+    background: linear-gradient(135deg, rgba(167,139,250,.08), rgba(110,231,183,.08));
+    border: 1px solid var(--accent5);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .memory .label {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent5);
+    margin-bottom: .4rem;
+  }
+  .memory p { color: var(--muted); font-size: .95rem; }
+  .memory strong { color: var(--accent1); }
+
+  /* ---- ACCORDION ---- */
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: .6rem;
+    overflow: hidden;
+  }
+  summary {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    color: #fff;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  summary::after { content: '+'; color: var(--accent1); font-size: 1.2rem; }
+  details[open] summary::after { content: '−'; }
+  details > div { padding: 0 1.25rem 1.25rem; color: var(--muted); font-size: .95rem; }
+
+  /* ---- ANALOGY CALLOUT ---- */
+  .analogy {
+    background: rgba(251,191,36,.06);
+    border-left: 3px solid var(--accent2);
+    padding: 1rem 1.25rem;
+    border-radius: 0 4px 4px 0;
+    margin: 1rem 0;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .analogy strong { color: var(--accent2); font-style: normal; }
+
+  /* ---- QUIZ ---- */
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem;
+    margin-bottom: .75rem;
+  }
+  .quiz-q p { font-weight: 600; color: #fff; margin-bottom: .75rem; font-family:'Syne',sans-serif; }
+  .quiz-opt {
+    padding: .4rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: .3rem;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: .9rem;
+    transition: all .15s;
+    font-family: 'Lora', serif;
+  }
+  .quiz-opt:hover { border-color: var(--accent4); color: var(--text); }
+  .quiz-opt.correct { border-color: var(--accent1); background: rgba(110,231,183,.1); color: var(--accent1); }
+  .quiz-opt.wrong   { border-color: var(--accent3); background: rgba(244,114,182,.1); color: var(--accent3); }
+  .feedback { font-size: .85rem; margin-top: .5rem; display: none; font-family:'DM Mono',monospace; }
+  .feedback.show { display:block; }
+  .feedback.ok  { color: var(--accent1); }
+  .feedback.no  { color: var(--accent3); }
+
+  /* progress bar */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+  .progress-fill {
+    position: absolute;
+    top:0; left:0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent4));
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  /* sticky section tracker */
+  .section-counter {
+    position: fixed;
+    bottom: 1.5rem; right: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: .5rem .85rem;
+    font-family: 'DM Mono', monospace;
+    font-size: .72rem;
+    color: var(--muted);
+    z-index: 10;
+  }
+  .section-counter span { color: var(--accent1); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Module 4 — Exam Study Guide</div>
+  <h1>NoSQL <span>&</span> Distributed Databases</h1>
+  <p>Everything you need to understand, memorise, and explain clearly.</p>
+  <nav>
+    <a href="#nosql-intro">NoSQL Basics</a>
+    <a href="#nosql-types">4 Types</a>
+    <a href="#cap">CAP Theorem</a>
+    <a href="#cap-tradeoffs">CAP Trade-offs</a>
+    <a href="#base">BASE Properties</a>
+    <a href="#acid-vs-base">ACID vs BASE</a>
+    <a href="#kv">Key-Value Stores</a>
+    <a href="#graph">Graph Stores</a>
+    <a href="#column">Column-Family</a>
+    <a href="#document">Document Stores</a>
+    <a href="#quiz">Quick Quiz</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════
+     1. NOSQL INTRO
+══════════════════════════════════════════════════════ -->
+<section id="nosql-intro">
+  <div class="section-label">Topic 01</div>
+  <h2>What is NoSQL? Why does it exist?</h2>
+
+  <div class="analogy">
+    <strong>The Filing Cabinet Analogy:</strong> Traditional SQL is like a rigid filing cabinet — every folder must have the exact same sections. NoSQL is like a set of flexible bags — each bag can hold whatever shape of stuff you need.
+  </div>
+
+  <div class="grid-2">
+    <div class="card amber">
+      <h3>The Old Problem</h3>
+      <p>Old apps had <strong style="color:#fff">simple, predictable data</strong> — bank records, student info. Tables with rows and columns worked perfectly.</p>
+    </div>
+    <div class="card mint">
+      <h3>The Internet Changed Everything</h3>
+      <p>Social media, images, videos, tags, comments. This data is <strong style="color:#fff">messy, huge, and unpredictable</strong>. Forcing it into tables becomes slow and complex.</p>
+    </div>
+  </div>
+
+  <div class="highlight accent-mint">
+    <p><strong>NoSQL = "Not Only SQL"</strong> — a new approach designed for flexible data structures, large-scale data, distributed systems, and high scalability.</p>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin: 1.5rem 0 .75rem;">Limitations of NoSQL (know these!)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <ul>
+        <li>No universal standard query language</li>
+        <li>Strong consistency is difficult to achieve</li>
+        <li>Limited support for complex transactions</li>
+        <li>Not ideal for highly structured data</li>
+      </ul>
+    </div>
+    <div class="memory">
+      <div class="label">Memory Trick</div>
+      <p>Remember NoSQL limits with <strong>NSCL</strong>:<br>
+      <strong>N</strong>o standard query language<br>
+      <strong>S</strong>trong consistency is hard<br>
+      <strong>C</strong>omplex transactions unsupported<br>
+      <strong>L</strong>acks fit for structured data</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     2. 4 TYPES
+══════════════════════════════════════════════════════ -->
+<section id="nosql-types">
+  <div class="section-label">Topic 02</div>
+  <h2>The 4 Types of NoSQL Databases</h2>
+
+  <!-- SVG Overview Diagram -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 820 200" xmlns="http://www.w3.org/2000/svg" font-family="'DM Mono',monospace">
+      <!-- central label -->
+      <text x="410" y="30" text-anchor="middle" fill="#94a3b8" font-size="11" letter-spacing="2">NoSQL DATABASE TYPES</text>
+
+      <!-- KV -->
+      <rect x="20" y="50" width="170" height="130" rx="6" fill="#13161f" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="105" y="80" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">Key–Value</text>
+      <text x="105" y="100" text-anchor="middle" fill="#475569" font-size="10">Redis, DynamoDB</text>
+      <text x="105" y="122" text-anchor="middle" fill="#94a3b8" font-size="10">user → Mannah</text>
+      <text x="105" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">age  → 19</text>
+      <text x="105" y="165" text-anchor="middle" fill="#6ee7b7" font-size="9">Caching · Sessions</text>
+
+      <!-- Document -->
+      <rect x="210" y="50" width="170" height="130" rx="6" fill="#13161f" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="295" y="80" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="bold">Document</text>
+      <text x="295" y="100" text-anchor="middle" fill="#475569" font-size="10">MongoDB, CouchDB</text>
+      <text x="295" y="122" text-anchor="middle" fill="#94a3b8" font-size="10">{ name: "Mannah",</text>
+      <text x="295" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">  hobbies: [..] }</text>
+      <text x="295" y="165" text-anchor="middle" fill="#fbbf24" font-size="9">Profiles · Catalogs</text>
+
+      <!-- Column -->
+      <rect x="400" y="50" width="170" height="130" rx="6" fill="#13161f" stroke="#f472b6" stroke-width="1.5"/>
+      <text x="485" y="80" text-anchor="middle" fill="#f472b6" font-size="13" font-weight="bold">Column-Family</text>
+      <text x="485" y="100" text-anchor="middle" fill="#475569" font-size="10">Cassandra, HBase</text>
+      <text x="485" y="122" text-anchor="middle" fill="#94a3b8" font-size="10">Name → Mannah, Anna</text>
+      <text x="485" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">City → Ktm, Kochi</text>
+      <text x="485" y="165" text-anchor="middle" fill="#f472b6" font-size="9">Big Data · Analytics</text>
+
+      <!-- Graph -->
+      <rect x="590" y="50" width="170" height="130" rx="6" fill="#13161f" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="675" y="80" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="bold">Graph</text>
+      <text x="675" y="100" text-anchor="middle" fill="#475569" font-size="10">Neo4j, ArangoDB</text>
+      <circle cx="640" cy="135" r="10" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+      <circle cx="675" cy="120" r="10" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+      <circle cx="710" cy="135" r="10" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+      <line x1="649" y1="128" x2="667" y2="127" stroke="#a78bfa" stroke-width="1"/>
+      <line x1="684" y1="128" x2="701" y2="128" stroke="#a78bfa" stroke-width="1"/>
+      <text x="675" y="165" text-anchor="middle" fill="#a78bfa" font-size="9">Social · Fraud detection</text>
+    </svg>
+  </div>
+
+  <div class="grid-2">
+    <div class="card mint">
+      <h3>Key–Value <span class="tag tag-mint">Simplest</span></h3>
+      <p>Data stored as pairs: <code style="color:var(--accent1)">Key → Value</code>. Each key is unique. Very fast lookups using a <strong style="color:#fff">hash table</strong>.</p>
+      <p style="margin-top:.5rem"><strong style="color:#fff">Best for:</strong> Caching, session management, user preferences.</p>
+    </div>
+    <div class="card amber">
+      <h3>Document <span class="tag tag-amber">Flexible</span></h3>
+      <p>Data stored as JSON/BSON documents. Each document can have <strong style="color:#fff">different fields</strong> — no rigid schema.</p>
+      <p style="margin-top:.5rem"><strong style="color:#fff">Best for:</strong> User profiles, product catalogs, content management.</p>
+    </div>
+    <div class="card pink">
+      <h3>Column-Family <span class="tag tag-pink">Big Data</span></h3>
+      <p>Data stored <strong style="color:#fff">by columns</strong> instead of rows. Each row can have different columns. Inspired by Google Bigtable.</p>
+      <p style="margin-top:.5rem"><strong style="color:#fff">Best for:</strong> Analytics, time-series data, IoT.</p>
+    </div>
+    <div class="card purple">
+      <h3>Graph <span class="tag tag-purple">Relationships</span></h3>
+      <p>Data stored as <strong style="color:#fff">nodes (entities)</strong> and <strong style="color:#fff">edges (relationships)</strong>. Relationships are first-class citizens.</p>
+      <p style="margin-top:.5rem"><strong style="color:#fff">Best for:</strong> Social networks, recommendation engines, fraud detection.</p>
+    </div>
+  </div>
+
+  <div class="memory">
+    <div class="label">Memory Trick — KDCG</div>
+    <p><strong>K</strong>ey-Value → <strong>K</strong>ind and simple (like a locker)<br>
+    <strong>D</strong>ocument → <strong>D</strong>ifferent fields per record (like a profile page)<br>
+    <strong>C</strong>olumn-Family → <strong>C</strong>olumns, not rows (built for Cassandra)<br>
+    <strong>G</strong>raph → <strong>G</strong>reat for relationships (nodes + edges)</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     3. CAP THEOREM
+══════════════════════════════════════════════════════ -->
+<section id="cap">
+  <div class="section-label">Topic 03</div>
+  <h2>CAP Theorem (Brewer's Theorem)</h2>
+
+  <div class="highlight accent-mint">
+    <p><strong>Core Rule:</strong> Any distributed database can guarantee at most <strong>2 out of 3</strong> properties — Consistency, Availability, and Partition Tolerance. Never all three simultaneously.</p>
+  </div>
+
+  <!-- CAP Venn Diagram -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" font-family="'DM Mono',monospace">
+      <!-- Circles -->
+      <circle cx="250" cy="110" r="100" fill="rgba(96,165,250,0.08)" stroke="#60a5fa" stroke-width="1.5"/>
+      <circle cx="180" cy="230" r="100" fill="rgba(110,231,183,0.08)" stroke="#6ee7b7" stroke-width="1.5"/>
+      <circle cx="320" cy="230" r="100" fill="rgba(244,114,182,0.08)" stroke="#f472b6" stroke-width="1.5"/>
+
+      <!-- Labels -->
+      <text x="250" y="58" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="bold">Consistency</text>
+      <text x="250" y="74" text-anchor="middle" fill="#475569" font-size="10">All nodes see same data</text>
+      <text x="90" y="295" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="bold">Availability</text>
+      <text x="90" y="309" text-anchor="middle" fill="#475569" font-size="10">Every request gets a response</text>
+      <text x="410" y="295" text-anchor="middle" fill="#f472b6" font-size="14" font-weight="bold">Partition</text>
+      <text x="410" y="309" text-anchor="middle" fill="#f472b6" font-size="13" font-weight="bold">Tolerance</text>
+
+      <!-- Intersection Labels -->
+      <text x="250" y="178" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="bold">CP</text>
+      <text x="215" y="230" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">CA</text>
+      <text x="285" y="230" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="bold">AP</text>
+
+      <!-- Descriptions -->
+      <text x="250" y="195" text-anchor="middle" fill="#475569" font-size="9">MongoDB, Redis</text>
+      <text x="205" y="248" text-anchor="middle" fill="#475569" font-size="9">MySQL, PostgreSQL</text>
+      <text x="295" y="248" text-anchor="middle" fill="#475569" font-size="9">DynamoDB, Cassandra</text>
+    </svg>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin: 1.5rem 0 .75rem;">What Each Property Means</h3>
+
+  <div class="grid-3">
+    <div class="card blue">
+      <h3>Consistency (C)</h3>
+      <p>Every node in the network returns the <strong style="color:#fff">same, most recent data</strong>. If you update on Node 1, Node 2 immediately reflects it.</p>
+      <div class="code-block" style="margin-top:.75rem; font-size:.75rem">DB1: Balance = 300 ✓
+DB2: Balance = 300 ✓
+→ Consistent!</div>
+    </div>
+    <div class="card mint">
+      <h3>Availability (A)</h3>
+      <p>Every request gets a <strong style="color:#fff">response</strong> (success or failure), even if data isn't the most recent. System always stays online.</p>
+      <div class="code-block" style="margin-top:.75rem; font-size:.75rem">User B subscribes →
+System responds ✓
+(even with old data)</div>
+    </div>
+    <div class="card pink">
+      <h3>Partition Tolerance (P)</h3>
+      <p>System keeps working even when <strong style="color:#fff">network communication between servers breaks</strong>. Uses replicas of old data.</p>
+      <div class="code-block" style="margin-top:.75rem; font-size:.75rem">DB1 ✗ (no link) DB2
+→ DB2 uses replica ✓
+→ System still runs</div>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <strong>The Bank Analogy (Consistency):</strong> You have ₹500. You spend ₹200. Your balance becomes ₹300. ALL databases must reflect ₹300 — otherwise one still shows ₹500. That's inconsistency!
+  </div>
+
+  <div class="analogy">
+    <strong>The YouTube Subscriber Analogy (Partition Tolerance):</strong> Two users in different countries check sub counts. A network outage cuts DB2 off from DB1. DB2 shows the old replica count — the system still runs, it's partition tolerant!
+  </div>
+
+  <div class="highlight accent-amber">
+    <p><strong>Why can't we have all three?</strong> Imagine two servers. Network breaks (partition). A user updates Server 1. Server 2 can't receive the update. Now you must choose: <strong>refuse to respond</strong> (consistent, but unavailable) or <strong>respond with old data</strong> (available, but inconsistent). You can't do both!</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     4. CAP TRADE-OFFS
+══════════════════════════════════════════════════════ -->
+<section id="cap-tradeoffs">
+  <div class="section-label">Topic 04</div>
+  <h2>CAP Trade-offs: CA, AP, CP</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Combination</th>
+        <th>What it prioritises</th>
+        <th>Real-world use</th>
+        <th>Examples</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CA — Consistency + Availability</td>
+        <td>Always accurate, always responds. BUT only works on a single machine (monolithic), not distributed.</td>
+        <td>Traditional banking, ERP</td>
+        <td>MySQL, PostgreSQL</td>
+      </tr>
+      <tr>
+        <td>AP — Availability + Partition Tolerance</td>
+        <td>Always responds. Distributed. May return slightly stale data.</td>
+        <td>Social media, streaming (Facebook, YouTube, Instagram)</td>
+        <td>DynamoDB, Cassandra</td>
+      </tr>
+      <tr>
+        <td>CP — Consistency + Partition Tolerance</td>
+        <td>Always accurate. Distributed. But may refuse requests during a partition.</td>
+        <td>Banking, stock trading, ticket booking (where old data causes real harm)</td>
+        <td>HBase, MongoDB, Redis</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="memory">
+    <div class="label">Memory Trick</div>
+    <p><strong>CA</strong> = Classic ACID databases (monolithic only)<br>
+    <strong>AP</strong> = Always Posting (social media — stale data is OK)<br>
+    <strong>CP</strong> = Critical Precision (banking, tickets — accuracy matters most)</p>
+  </div>
+
+  <div class="analogy">
+    <strong>Train Ticket Analogy (CP):</strong> One seat remains. A network outage happens. The replica still shows 1 seat. Two users try to book. Letting both book is wrong! So the CP system refuses the request on the partitioned node and shows an error — correctness is maintained.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     5. BASE
+══════════════════════════════════════════════════════ -->
+<section id="base">
+  <div class="section-label">Topic 05</div>
+  <h2>BASE Properties</h2>
+
+  <div class="highlight accent-mint">
+    <p><strong>BASE</strong> = <strong>B</strong>asically <strong>A</strong>vailable, <strong>S</strong>oft State, <strong>E</strong>ventual Consistency. Used in modern, large-scale, highly-available distributed systems like online shopping, social media, and cloud services.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card blue">
+      <h3>Basically Available (BA)</h3>
+      <p>The database <strong style="color:#fff">always responds</strong> to requests, even if it can't guarantee the most recent data. Brief unavailability may occur but is minimised.</p>
+    </div>
+    <div class="card mint">
+      <h3>Soft State (S)</h3>
+      <p>The state of data <strong style="color:#fff">can change over time</strong> even without user input — due to background updates, replication, and expiry. The DB handles this gracefully.</p>
+    </div>
+    <div class="card amber">
+      <h3>Eventual Consistency (E)</h3>
+      <p>Data will <strong style="color:#fff">eventually become consistent</strong> across all nodes — it just takes a little time. Not immediate. Opposite of ACID's instant consistency.</p>
+    </div>
+  </div>
+
+  <div class="memory">
+    <div class="label">Easy Way to Remember BASE</div>
+    <p>Think of a WhatsApp group message:<br>
+    • It's sent → <strong>Basically Available</strong> (you get a response)<br>
+    • Read receipts update slowly → <strong>Soft State</strong> (things change in background)<br>
+    • Eventually all phones show "read" → <strong>Eventual Consistency</strong></p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     6. ACID vs BASE
+══════════════════════════════════════════════════════ -->
+<section id="acid-vs-base">
+  <div class="section-label">Topic 06</div>
+  <h2>ACID vs BASE</h2>
+
+  <div class="grid-2">
+    <div class="card blue">
+      <h3>ACID</h3>
+      <p><strong style="color:var(--accent4)">Atomicity, Consistency, Isolation, Durability</strong></p>
+      <ul style="margin-top:.5rem">
+        <li>Simple to understand</li>
+        <li>Strong (immediate) consistency</li>
+        <li>Focus on commits / rollbacks</li>
+        <li>High maintenance</li>
+        <li>Robust, easy to code</li>
+        <li>Harder to scale horizontally</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h3>BASE</h3>
+      <p><strong style="color:var(--accent2)">Basically Available, Soft State, Eventual Consistency</strong></p>
+      <ul style="margin-top:.5rem">
+        <li>More complex architecture</li>
+        <li>Weak / eventual consistency</li>
+        <li>Focus on best effort / availability</li>
+        <li>Low maintenance</li>
+        <li>Harder to code but easy to upgrade</li>
+        <li>Built for horizontal scale</li>
+      </ul>
+    </div>
+  </div>
+
+  <table style="margin-top:1.5rem">
+    <thead>
+      <tr><th>Property</th><th>ACID</th><th>BASE</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Consistency</td><td>Strong / immediate</td><td>Weak / eventual</td></tr>
+      <tr><td>Availability</td><td>May sacrifice for consistency</td><td>Always available</td></tr>
+      <tr><td>Scaling</td><td>Vertical (bigger machine)</td><td>Horizontal (more machines)</td></tr>
+      <tr><td>Transactions</td><td>Full multi-step ACID</td><td>Limited / single-operation</td></tr>
+      <tr><td>Examples</td><td>Oracle, MySQL, PostgreSQL, SQL Server</td><td>DynamoDB, Cassandra, CouchDB, SimpleDB</td></tr>
+    </tbody>
+  </table>
+
+  <div class="memory">
+    <div class="label">One-Line Summary</div>
+    <p><strong>ACID</strong> = a strict bank manager (every transaction must be perfect right now)<br>
+    <strong>BASE</strong> = a relaxed postal service (your letter will get there… eventually)</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     7. KEY-VALUE STORES
+══════════════════════════════════════════════════════ -->
+<section id="kv">
+  <div class="section-label">Topic 07</div>
+  <h2>Key-Value Stores (Deep Dive)</h2>
+
+  <div class="analogy">
+    <strong>Dictionary Analogy:</strong> You look up a WORD (the Key) → you get its DEFINITION (the Value). Lightning-fast because you know exactly where to look.
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:.75rem 0">How it Works (3 Steps)</h3>
+      <div class="card mint" style="margin-bottom:.5rem">
+        <h3>① App Sends Key</h3>
+        <p>App asks: "Give me user:1001"</p>
+      </div>
+      <div class="card blue" style="margin-bottom:.5rem">
+        <h3>② Hash Function</h3>
+        <p>DB runs: <code style="color:var(--accent1)">h(key) = key % slots</code> → finds the exact memory slot instantly. O(1) — constant time.</p>
+      </div>
+      <div class="card amber">
+        <h3>③ Value Returned</h3>
+        <p>Value returned in microseconds. No scanning needed.</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:.75rem 0">Example Data</h3>
+      <div class="code-block"><span class="key">user:1001</span>  → <span class="str">{ name: "Alex", age: 20 }</span>
+<span class="key">session:abc9</span> → <span class="str">logged_in=true</span>
+<span class="key">price:rice</span>  → <span class="val">₹65 per kg</span>
+<span class="key">weather:kochi</span>→ <span class="str">28°C, Humid</span></div>
+
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:1rem 0 .5rem">Only 3 Operations</h3>
+      <div class="code-block"><span class="key">GET</span>(<span class="str">key</span>)         → returns value
+<span class="key">PUT</span>(<span class="str">key</span>, <span class="val">value</span>) → stores value
+<span class="key">DELETE</span>(<span class="str">key</span>)    → removes pair</div>
+    </div>
+  </div>
+
+  <!-- Hash Table SVG -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 680 140" xmlns="http://www.w3.org/2000/svg" font-family="'DM Mono',monospace">
+      <text x="340" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" letter-spacing="2">HASH TABLE (8 SLOTS)</text>
+      <!-- slots -->
+      <g>
+        <rect x="20" y="35" width="75" height="50" rx="3" fill="#13161f" stroke="#252a38"/>
+        <text x="57" y="63" text-anchor="middle" fill="#475569" font-size="10">slot 0</text>
+
+        <rect x="105" y="35" width="75" height="50" rx="3" fill="#13161f" stroke="#252a38"/>
+        <text x="143" y="63" text-anchor="middle" fill="#475569" font-size="10">slot 1</text>
+
+        <rect x="190" y="35" width="75" height="50" rx="3" fill="#13161f" stroke="#252a38"/>
+        <text x="228" y="63" text-anchor="middle" fill="#475569" font-size="10">slot 2</text>
+
+        <rect x="275" y="35" width="75" height="50" rx="3" fill="#0d2b20" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="313" y="57" text-anchor="middle" fill="#6ee7b7" font-size="10">slot 3</text>
+        <text x="313" y="73" text-anchor="middle" fill="#94a3b8" font-size="9">Alex, 20</text>
+
+        <rect x="360" y="35" width="75" height="50" rx="3" fill="#13161f" stroke="#252a38"/>
+        <text x="398" y="63" text-anchor="middle" fill="#475569" font-size="10">slot 4</text>
+
+        <rect x="445" y="35" width="75" height="50" rx="3" fill="#13161f" stroke="#252a38"/>
+        <text x="483" y="63" text-anchor="middle" fill="#475569" font-size="10">slot 5</text>
+
+        <rect x="530" y="35" width="75" height="50" rx="3" fill="#0d2020" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="568" y="57" text-anchor="middle" fill="#fbbf24" font-size="10">slot 6</text>
+        <text x="568" y="73" text-anchor="middle" fill="#94a3b8" font-size="9">28°C</text>
+
+        <rect x="615" y="35" width="55" height="50" rx="3" fill="#13161f" stroke="#252a38"/>
+        <text x="643" y="63" text-anchor="middle" fill="#475569" font-size="10">slot 7</text>
+      </g>
+      <text x="313" y="115" text-anchor="middle" fill="#6ee7b7" font-size="9">"user:1001" hashes to slot 3</text>
+      <text x="568" y="115" text-anchor="middle" fill="#fbbf24" font-size="9">"weather:kochi" → slot 6</text>
+    </svg>
+  </div>
+
+  <div class="grid-2">
+    <div class="card mint">
+      <h3>✓ Advantages</h3>
+      <ul>
+        <li>Blazing fast (O(1) lookup)</li>
+        <li>Horizontally scalable</li>
+        <li>Flexible — store any data type</li>
+        <li>Simple API (GET/PUT/DELETE)</li>
+        <li>High availability via replication</li>
+      </ul>
+    </div>
+    <div class="card pink">
+      <h3>✗ Disadvantages</h3>
+      <ul>
+        <li>No complex queries or JOINs</li>
+        <li>No relationships between data</li>
+        <li>Eventual consistency issues</li>
+        <li>Data duplication under multiple keys</li>
+        <li>No multi-step ACID transactions</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin: 1.5rem 0 .75rem;">Popular KV Databases</h3>
+  <table>
+    <thead><tr><th>Database</th><th>Key Feature</th><th>Used By</th></tr></thead>
+    <tbody>
+      <tr><td>Redis</td><td>In-memory, also supports lists, sets, pub/sub</td><td>Twitter, GitHub, Pinterest</td></tr>
+      <tr><td>Amazon DynamoDB</td><td>Fully managed by AWS, millions of req/sec</td><td>Amazon's own shopping cart</td></tr>
+      <tr><td>Memcached</td><td>Ultra-fast cache for HTML & DB results in RAM</td><td>Websites needing speed layer</td></tr>
+      <tr><td>Aerospike</td><td>Optimized for SSD + in-memory, open-source</td><td>Ad-tech, fraud detection</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     8. GRAPH STORES
+══════════════════════════════════════════════════════ -->
+<section id="graph">
+  <div class="section-label">Topic 08</div>
+  <h2>Graph Stores (Deep Dive)</h2>
+
+  <div class="highlight accent-mint">
+    <p>Graph databases store and query data using <strong>nodes</strong> (entities) and <strong>edges</strong> (relationships). They're optimised for data where <em>the connections are as important as the data itself</em>.</p>
+  </div>
+
+  <!-- Graph SVG -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" font-family="'DM Mono',monospace">
+      <text x="300" y="22" text-anchor="middle" fill="#94a3b8" font-size="10" letter-spacing="2">GRAPH DATABASE — SOCIAL NETWORK</text>
+
+      <!-- Nodes -->
+      <circle cx="100" cy="110" r="32" fill="#1a1e2a" stroke="#a78bfa" stroke-width="2"/>
+      <text x="100" y="107" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Mannah</text>
+      <text x="100" y="122" text-anchor="middle" fill="#a78bfa" font-size="9">User</text>
+
+      <circle cx="280" cy="60" r="32" fill="#1a1e2a" stroke="#6ee7b7" stroke-width="2"/>
+      <text x="280" y="57" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Anna</text>
+      <text x="280" y="72" text-anchor="middle" fill="#6ee7b7" font-size="9">User</text>
+
+      <circle cx="280" cy="160" r="32" fill="#1a1e2a" stroke="#fbbf24" stroke-width="2"/>
+      <text x="280" y="157" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Post</text>
+      <text x="280" y="172" text-anchor="middle" fill="#fbbf24" font-size="9">Content</text>
+
+      <circle cx="460" cy="110" r="32" fill="#1a1e2a" stroke="#f472b6" stroke-width="2"/>
+      <text x="460" y="107" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">John</text>
+      <text x="460" y="122" text-anchor="middle" fill="#f472b6" font-size="9">User</text>
+
+      <!-- Edges -->
+      <line x1="130" y1="95" x2="249" y2="73" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="175" y="72" text-anchor="middle" fill="#a78bfa" font-size="9">FOLLOWS</text>
+
+      <line x1="130" y1="125" x2="249" y2="150" stroke="#6ee7b7" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="175" y="148" text-anchor="middle" fill="#6ee7b7" font-size="9">LIKES</text>
+
+      <line x1="311" y1="75" x2="429" y2="100" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="375" y="78" text-anchor="middle" fill="#f472b6" font-size="9">FOLLOWS</text>
+
+      <line x1="311" y1="148" x2="429" y2="122" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="375" y="148" text-anchor="middle" fill="#fbbf24" font-size="9">COMMENTS</text>
+
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
+
+      <!-- Property note -->
+      <rect x="480" y="40" width="110" height="55" rx="4" fill="#0d0f18" stroke="#252a38"/>
+      <text x="535" y="58" text-anchor="middle" fill="#94a3b8" font-size="9">Properties</text>
+      <text x="535" y="72" text-anchor="middle" fill="#6ee7b7" font-size="9">name: "Anna"</text>
+      <text x="535" y="86" text-anchor="middle" fill="#fbbf24" font-size="9">since: 2024</text>
+    </svg>
+  </div>
+
+  <div class="grid-3">
+    <div class="card purple">
+      <h3>Nodes (Vertices)</h3>
+      <p>Entities: User, Product, Place, Organisation. Each has a unique ID and optional properties (name, age, date).</p>
+    </div>
+    <div class="card mint">
+      <h3>Edges (Relationships)</h3>
+      <p>Directed connections: FOLLOWS, LIKES, PURCHASED, LOCATED_IN. Relationships are stored, not computed.</p>
+    </div>
+    <div class="card amber">
+      <h3>Properties</h3>
+      <p>Key-value pairs on nodes or edges: <code style="color:var(--accent2)">name:"Mannah"</code>, <code style="color:var(--accent2)">since:2024</code>, <code style="color:var(--accent2)">weight:0.8</code>.</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <strong>Why not SQL?</strong> In SQL, to find "friends of friends" you need multiple expensive JOIN operations. In a graph DB, you just <em>traverse the edges</em> — constant-time, no joins needed.
+  </div>
+
+  <div class="grid-2">
+    <div class="card mint">
+      <h3>✓ Advantages</h3>
+      <ul>
+        <li>Efficient relationship management (no JOINs)</li>
+        <li>Millisecond traversal of deep connections</li>
+        <li>Flexible schema — evolve without downtime</li>
+        <li>Natural representation of real-world networks</li>
+      </ul>
+    </div>
+    <div class="card pink">
+      <h3>✗ Disadvantages</h3>
+      <ul>
+        <li>Not ideal for simple structured data</li>
+        <li>Requires specialized query languages (Cypher)</li>
+        <li>Limited standardisation vs SQL</li>
+        <li>May not perform well for heavy transactional systems</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin: 1.5rem 0 .75rem;">Applications</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Social Networks</h3>
+      <p>Friend recommendations, follower graphs, social graph analysis (Facebook, LinkedIn).</p>
+    </div>
+    <div class="card">
+      <h3>Recommendation Engines</h3>
+      <p>Products bought by similar users, movie suggestions — finding patterns in connections.</p>
+    </div>
+    <div class="card">
+      <h3>Fraud Detection</h3>
+      <p>Identifying suspicious transaction chains, money laundering rings, anomalous patterns.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     9. COLUMN-FAMILY
+══════════════════════════════════════════════════════ -->
+<section id="column">
+  <div class="section-label">Topic 09</div>
+  <h2>Column-Family Stores (Deep Dive)</h2>
+
+  <div class="highlight accent-mint">
+    <p>Inspired by <strong>Google Bigtable</strong>. Stores data by <strong>columns</strong> instead of rows. Each row can have completely different columns — no wasted NULL storage!</p>
+  </div>
+
+  <!-- Column Family Key Diagram -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 700 90" xmlns="http://www.w3.org/2000/svg" font-family="'DM Mono',monospace">
+      <text x="350" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" letter-spacing="2">COLUMN FAMILY KEY STRUCTURE</text>
+      <rect x="20" y="35" width="115" height="40" rx="3" fill="#1a0a30" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="78" y="58" text-anchor="middle" fill="#a78bfa" font-size="11">Row-ID</text>
+      <rect x="145" y="35" width="130" height="40" rx="3" fill="#0a2515" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="210" y="58" text-anchor="middle" fill="#6ee7b7" font-size="11">Column Family</text>
+      <rect x="285" y="35" width="130" height="40" rx="3" fill="#15150a" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="350" y="58" text-anchor="middle" fill="#fbbf24" font-size="11">Column Name</text>
+      <rect x="425" y="35" width="115" height="40" rx="3" fill="#0a1525" stroke="#60a5fa" stroke-width="1.5"/>
+      <text x="483" y="58" text-anchor="middle" fill="#60a5fa" font-size="11">Timestamp</text>
+      <rect x="550" y="35" width="130" height="40" rx="3" fill="#1a1e2a" stroke="#f472b6" stroke-width="1.5"/>
+      <text x="615" y="58" text-anchor="middle" fill="#f472b6" font-size="11">Value</text>
+    </svg>
+  </div>
+
+  <div class="analogy">
+    <strong>The Sparse Table Trick:</strong> In SQL, every row must have all columns, even as NULL. In column-family, if a student has no English marks, that column simply doesn't exist — zero bytes wasted!
+  </div>
+
+  <!-- Sparse Table SVG -->
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" font-family="'DM Mono',monospace">
+      <text x="170" y="20" text-anchor="middle" fill="#f472b6" font-size="10">SQL — WASTES NULLS</text>
+      <text x="510" y="20" text-anchor="middle" fill="#6ee7b7" font-size="10">COLUMN-FAMILY — ZERO WASTE</text>
+
+      <!-- SQL table -->
+      <rect x="20" y="30" width="310" height="140" rx="4" fill="#13161f" stroke="#252a38"/>
+      <text x="80" y="50" fill="#94a3b8" font-size="9">Name</text>
+      <text x="150" y="50" fill="#94a3b8" font-size="9">Maths</text>
+      <text x="220" y="50" fill="#94a3b8" font-size="9">Science</text>
+      <text x="295" y="50" fill="#94a3b8" font-size="9">English</text>
+      <line x1="25" y1="55" x2="325" y2="55" stroke="#252a38"/>
+
+      <text x="60" y="72" fill="#fff" font-size="9">Arjun</text>
+      <text x="155" y="72" fill="#6ee7b7" font-size="9">85</text>
+      <text x="227" y="72" fill="#6ee7b7" font-size="9">90</text>
+      <text x="285" y="72" fill="#f472b6" font-size="9">NULL ⚠</text>
+
+      <text x="60" y="96" fill="#fff" font-size="9">Arun</text>
+      <text x="145" y="96" fill="#f472b6" font-size="9">NULL ⚠</text>
+      <text x="227" y="96" fill="#6ee7b7" font-size="9">78</text>
+      <text x="295" y="96" fill="#6ee7b7" font-size="9">92</text>
+
+      <text x="60" y="120" fill="#fff" font-size="9">David</text>
+      <text x="155" y="120" fill="#6ee7b7" font-size="9">91</text>
+      <text x="215" y="120" fill="#f472b6" font-size="9">NULL ⚠</text>
+      <text x="280" y="120" fill="#f472b6" font-size="9">NULL ⚠</text>
+
+      <text x="170" y="158" text-anchor="middle" fill="#f472b6" font-size="9">4 cells wasted on NULLs</text>
+
+      <!-- CF table -->
+      <rect x="360" y="30" width="310" height="140" rx="4" fill="#13161f" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="400" y="50" fill="#94a3b8" font-size="9">Row Key</text>
+      <text x="490" y="50" fill="#94a3b8" font-size="9">Stored columns only</text>
+      <line x1="365" y1="55" x2="665" y2="55" stroke="#252a38"/>
+
+      <text x="395" y="75" fill="#a78bfa" font-size="9">101</text>
+      <text x="455" y="75" fill="#94a3b8" font-size="9">Maths:85, Science:90</text>
+
+      <text x="395" y="98" fill="#a78bfa" font-size="9">102</text>
+      <text x="455" y="98" fill="#94a3b8" font-size="9">Science:78, English:92</text>
+
+      <text x="395" y="121" fill="#a78bfa" font-size="9">103</text>
+      <text x="455" y="121" fill="#94a3b8" font-size="9">Maths:91</text>
+
+      <text x="510" y="158" text-anchor="middle" fill="#6ee7b7" font-size="9">0 NULLs — zero waste!</text>
+    </svg>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:.75rem 0 .5rem;">Key Features</h3>
+      <div class="card mint">
+        <ul>
+          <li><strong style="color:#fff">High Scalability</strong> — billions of rows, add nodes as data grows</li>
+          <li><strong style="color:#fff">High Availability</strong> — data replicated across 3 nodes, auto-failover</li>
+          <li><strong style="color:#fff">Sparse storage</strong> — no wasted NULL bytes</li>
+          <li><strong style="color:#fff">Timestamps</strong> — store multiple versions of a value over time</li>
+          <li><strong style="color:#fff">Dynamic columns</strong> — add new columns without schema change</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:.75rem 0 .5rem;">Limitations</h3>
+      <div class="card pink">
+        <ul>
+          <li>Need multiple processors / nodes for best performance</li>
+          <li>Not suitable for small datasets</li>
+          <li>No standard SQL queries</li>
+          <li>Requires custom APIs (Java, Python)</li>
+        </ul>
+      </div>
+      <div class="memory" style="margin-top:.75rem">
+        <div class="label">Examples to Know</div>
+        <p><strong>Apache Cassandra</strong> — most popular<br>
+        <strong>Apache HBase</strong> — Hadoop-integrated<br>
+        <strong>Hypertable</strong> — open-source alternative</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     10. DOCUMENT STORES
+══════════════════════════════════════════════════════ -->
+<section id="document">
+  <div class="section-label">Topic 10</div>
+  <h2>Document Stores (Deep Dive)</h2>
+
+  <div class="analogy">
+    <strong>Profile File Analogy:</strong> Instead of a rigid table, each person's data is stored as a complete self-describing document — like a user profile card that can have any fields you want.
+  </div>
+
+  <div class="grid-3" style="margin-bottom:1rem">
+    <div class="card amber">
+      <h3>JSON</h3>
+      <p>JavaScript Object Notation — lightweight, human-readable text format.</p>
+    </div>
+    <div class="card mint">
+      <h3>BSON</h3>
+      <p>Binary JSON — faster for database storage. Used internally by MongoDB.</p>
+    </div>
+    <div class="card blue">
+      <h3>XML</h3>
+      <p>Extensible Markup Language — tag-based, more verbose format.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:.5rem 0">Document Store (MongoDB)</h3>
+      <div class="code-block">db.students.insertOne({
+  <span class="key">Name</span>: <span class="str">"Arjun"</span>,
+  <span class="key">Age</span>: <span class="val">22</span>,
+  <span class="key">Course</span>: <span class="str">"DBMS"</span>
+});
+
+<span class="comment">// Different fields — no schema change!</span>
+db.students.insertOne({
+  <span class="key">Name</span>: <span class="str">"Rahul"</span>,
+  <span class="key">Age</span>: <span class="val">23</span>,
+  <span class="key">Course</span>: <span class="str">"AI"</span>,
+  <span class="key">Phone</span>: <span class="str">"9876543210"</span>
+});</div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:.5rem 0">SQL (Requires ALTER TABLE)</h3>
+      <div class="code-block">CREATE TABLE students (
+  Name   VARCHAR(50),
+  Age    INT,
+  Course VARCHAR(50)
+);
+
+<span class="comment">-- Need schema change to add Phone!</span>
+ALTER TABLE students
+  ADD phone VARCHAR(15);</div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:1.5rem 0 .75rem;">Architecture Components</h3>
+  <div class="grid-3">
+    <div class="card amber">
+      <h3>Collection</h3>
+      <p>Like a SQL <em>table</em>. Groups related documents together. Example: <code style="color:var(--accent2)">db.students</code></p>
+    </div>
+    <div class="card mint">
+      <h3>Document</h3>
+      <p>Like a SQL <em>row</em>. A single JSON/BSON record with its own fields.</p>
+    </div>
+    <div class="card blue">
+      <h3>Key-Value Pairs</h3>
+      <p>Fields inside a document: <code style="color:var(--accent4)">name:"Arjun"</code>, <code style="color:var(--accent4)">age:22</code></p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:1.5rem 0 .75rem;">Data Modeling: Embedded vs Referenced</h3>
+  <div class="grid-2">
+    <div class="card mint">
+      <h3>Embedded Documents ✓ Faster reads</h3>
+      <div class="code-block" style="font-size:.78rem">{
+  <span class="key">student</span>: <span class="str">"Arjun"</span>,
+  <span class="key">courses</span>: [
+    {<span class="key">name</span>:<span class="str">"DBMS"</span>, <span class="key">marks</span>:<span class="val">90</span>},
+    {<span class="key">name</span>:<span class="str">"AI"</span>,   <span class="key">marks</span>:<span class="val">85</span>}
+  ]
+}</div>
+      <p style="margin-top:.5rem">✓ One query fetches everything. ✗ Data duplication possible.</p>
+    </div>
+    <div class="card amber">
+      <h3>Referenced Documents ✓ No duplication</h3>
+      <div class="code-block" style="font-size:.78rem">{
+  <span class="key">student_id</span>: <span class="val">101</span>,
+  <span class="key">course_ids</span>: [<span class="val">201</span>, <span class="val">202</span>]
+}</div>
+      <p style="margin-top:.5rem">✓ No duplication of course data. ✗ Needs multiple queries (like joins).</p>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1rem">
+    <div class="card mint">
+      <h3>✓ Use Document Stores when...</h3>
+      <ul>
+        <li>Data structures vary per record</li>
+        <li>Rapid development cycle needed</li>
+        <li>Large-scale distributed systems</li>
+        <li>Handling unstructured / semi-structured data</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h3>✓ Use SQL when...</h3>
+      <ul>
+        <li>Strong relationships are critical</li>
+        <li>Complex multi-table queries required</li>
+        <li>High consistency (ACID) is non-negotiable</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; color:#fff; margin:1.5rem 0 .75rem;">Popular Document Databases</h3>
+  <table>
+    <thead><tr><th>Database</th><th>Type</th><th>Key Feature</th></tr></thead>
+    <tbody>
+      <tr><td>MongoDB</td><td>Most popular</td><td>Rich querying, BSON storage, widely used</td></tr>
+      <tr><td>Amazon DocumentDB</td><td>Managed cloud</td><td>AWS-hosted, MongoDB-compatible</td></tr>
+      <tr><td>CouchDB</td><td>Open source</td><td>Built-in replication, HTTP API</td></tr>
+      <tr><td>Firebase Firestore</td><td>Real-time</td><td>Mobile apps, real-time sync</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     11. QUICK QUIZ
+══════════════════════════════════════════════════════ -->
+<section id="quiz">
+  <div class="section-label">Self Test</div>
+  <h2>Quick Quiz — Test Yourself</h2>
+
+  <div class="quiz-q" data-answer="1">
+    <p>1. What does CAP Theorem state?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">A distributed DB can have all 3: Consistency, Availability, Partition Tolerance</div>
+    <div class="quiz-opt" onclick="answer(this,1)">A distributed DB can guarantee at most 2 of the 3 CAP properties</div>
+    <div class="quiz-opt" onclick="answer(this,2)">CAP only applies to SQL databases</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="2">
+    <p>2. Which NoSQL type uses nodes and edges to represent data?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">Key-Value Store</div>
+    <div class="quiz-opt" onclick="answer(this,1)">Column-Family Store</div>
+    <div class="quiz-opt" onclick="answer(this,2)">Graph Database</div>
+    <div class="quiz-opt" onclick="answer(this,3)">Document Store</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="0">
+    <p>3. What does the "E" in BASE stand for?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">Eventual Consistency</div>
+    <div class="quiz-opt" onclick="answer(this,1)">Exact Consistency</div>
+    <div class="quiz-opt" onclick="answer(this,2)">Extended Availability</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="1">
+    <p>4. Which CAP combination is used by social media apps like Facebook?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">CA — Consistency + Availability</div>
+    <div class="quiz-opt" onclick="answer(this,1)">AP — Availability + Partition Tolerance</div>
+    <div class="quiz-opt" onclick="answer(this,2)">CP — Consistency + Partition Tolerance</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="2">
+    <p>5. What is the time complexity of a key-value lookup using a hash table?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">O(n) — linear scan</div>
+    <div class="quiz-opt" onclick="answer(this,1)">O(log n) — binary search</div>
+    <div class="quiz-opt" onclick="answer(this,2)">O(1) — constant time</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="0">
+    <p>6. What is a "Soft State" in BASE properties?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">Data state can change over time even without user intervention</div>
+    <div class="quiz-opt" onclick="answer(this,1)">Data is always deleted after some time</div>
+    <div class="quiz-opt" onclick="answer(this,2)">Data is stored in soft memory (RAM only)</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="1">
+    <p>7. Which databases are inspired by Google Bigtable?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">MongoDB, CouchDB</div>
+    <div class="quiz-opt" onclick="answer(this,1)">HBase, Hypertable, Cassandra</div>
+    <div class="quiz-opt" onclick="answer(this,2)">Neo4j, ArangoDB</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="2">
+    <p>8. In a CP system, what happens during a network partition?</p>
+    <div class="quiz-opt" onclick="answer(this,0)">Returns stale old data to all users</div>
+    <div class="quiz-opt" onclick="answer(this,1)">Shuts down completely</div>
+    <div class="quiz-opt" onclick="answer(this,2)">Drops/refuses requests rather than return inconsistent data</div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<!-- FINAL CHEATSHEET -->
+<section>
+  <div class="section-label">Quick Reference</div>
+  <h2>Master Cheatsheet</h2>
+  <table>
+    <thead>
+      <tr><th>Concept</th><th>One-Line Explanation</th><th>Key Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>NoSQL</td><td>"Not Only SQL" — flexible databases for modern data</td><td>MongoDB, Redis, Neo4j</td></tr>
+      <tr><td>Key-Value</td><td>Dictionary: key → value, O(1) lookup via hash table</td><td>Redis, DynamoDB</td></tr>
+      <tr><td>Document</td><td>JSON documents, flexible schema, embedded/referenced</td><td>MongoDB, CouchDB</td></tr>
+      <tr><td>Column-Family</td><td>Store by columns, sparse (no NULLs), inspired by Bigtable</td><td>Cassandra, HBase</td></tr>
+      <tr><td>Graph</td><td>Nodes + Edges, relationship-first, no JOINs needed</td><td>Neo4j, ArangoDB</td></tr>
+      <tr><td>CAP Theorem</td><td>Pick at most 2 of: Consistency, Availability, Partition Tolerance</td><td>—</td></tr>
+      <tr><td>CA</td><td>Monolithic, strong + available, not truly distributed</td><td>MySQL, PostgreSQL</td></tr>
+      <tr><td>AP</td><td>Distributed, always responds, may return stale data</td><td>DynamoDB, Cassandra</td></tr>
+      <tr><td>CP</td><td>Distributed, always accurate, refuses during partition</td><td>HBase, MongoDB, Redis</td></tr>
+      <tr><td>BASE</td><td>Basically Available, Soft State, Eventual Consistency</td><td>NoSQL systems</td></tr>
+      <tr><td>ACID</td><td>Atomic, Consistent, Isolated, Durable — strict, immediate</td><td>SQL databases</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<div class="section-counter">Reading: <span id="secLabel">—</span></div>
+
+<script>
+// Quiz logic
+function answer(el, chosen) {
+  const qBox = el.closest('.quiz-q');
+  if (qBox.dataset.done) return;
+  qBox.dataset.done = true;
+
+  const correct = parseInt(qBox.dataset.answer);
+  const opts = qBox.querySelectorAll('.quiz-opt');
+  const fb = qBox.querySelector('.feedback');
+
+  opts[correct].classList.add('correct');
+  if (chosen !== correct) {
+    el.classList.add('wrong');
+    fb.textContent = '✗ Not quite — the highlighted answer is correct.';
+    fb.className = 'feedback show no';
+  } else {
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback show ok';
+  }
+  opts.forEach(o => o.style.cursor = 'default');
+}
+
+// Section tracker
+const sections = document.querySelectorAll('section[id], section');
+const label = document.getElementById('secLabel');
+const names = {
+  'nosql-intro':'NoSQL Basics','nosql-types':'4 Types','cap':'CAP Theorem',
+  'cap-tradeoffs':'CAP Trade-offs','base':'BASE','acid-vs-base':'ACID vs BASE',
+  'kv':'Key-Value','graph':'Graph','column':'Column-Family','document':'Document','quiz':'Quiz'
+};
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && e.target.id) label.textContent = names[e.target.id] || e.target.id;
+  });
+}, { threshold: .3 });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
